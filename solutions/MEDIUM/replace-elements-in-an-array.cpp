@@ -1,13 +1,14 @@
 // Problem: Replace Elements in an Array
 // Difficulty: MEDIUM
 // Link: https://leetcode.com/problems/replace-elements-in-an-array/
-// Approach: Hash map tracking value-to-index mappings to update elements and their indices in $O(1)$ time per operation.
+// Approach: Hash map tracking element indices to perform O(1) updates during operations, followed by reconstructing the final array.
 
 class Solution {
 public:
     vector<int> arrayChange(vector<int>& nums, vector<vector<int>>& operations) {
         unordered_map<int, int> pos;
-        for (int i = 0; i < nums.size(); ++i) {
+        int n = nums.size();
+        for (int i = 0; i < n; ++i) {
             pos[nums[i]] = i;
         }
         for (const auto& op : operations) {
