@@ -1,64 +1,65 @@
 // Problem: Sum of Subarray Ranges
 // Difficulty: MEDIUM
 // Link: https://leetcode.com/problems/sum-of-subarray-ranges/
-// Approach: Monotonic stack approach calculating the contribution of each element as the minimum and maximum in all subarrays where it appears.
+// Approach: Monotonic stack approach to find the sum of all maximums and minimums by determining how many subarrays each element is the minimum or maximum of.
 
 class Solution {
 public:
     long long subArrayRanges(vector<int>& nums) {
         int n = nums.size();
-        long long sum = 0;
-        
+        long long ans = 0;
+
+        vector<int> min_left(n), min_right(n);
+        vector<int> max_left(n), max_right(n);
         stack<int> s;
-        vector<int> leftMin(n), rightMin(n), leftMax(n), rightMax(n);
 
         for (int i = 0; i < n; ++i) {
-            while (!s.empty() && nums[s.top()] > nums[i]) {
-                s.pop();
-            }
-            leftMin[i] = s.empty() ? -1 : s.top();
-            s.push(i);
-        }
-
-        while (!s.empty()) s.pop();
-
-        for (int i = n - 1; i >= 0; --i) {
             while (!s.empty() && nums[s.top()] >= nums[i]) {
                 s.pop();
             }
-            rightMin[i] = s.empty() ? n : s.top();
-            s.push(i);
-        }
-
-        while (!s.empty()) s.pop();
-
-        for (int i = 0; i < n; ++i) {
-            while (!s.empty() && nums[s.top()] < nums[i]) {
-                s.pop();
-            }
-            leftMax[i] = s.empty() ? -1 : s.top();
+            min_left[i] = s.empty() ? -1 : s.top();
             s.push(i);
         }
 
         while (!s.empty()) s.pop();
 
         for (int i = n - 1; i >= 0; --i) {
+            while (!s.empty() && nums[s.top()] > nums[i]) {
+                s.pop();
+            }
+            min_right[i] = s.empty() ? n : s.top();
+            s.push(i);
+        }
+
+        while (!s.empty()) s.pop();
+
+        for (int i = 0; i < n; ++i) {
             while (!s.empty() && nums[s.top()] <= nums[i]) {
                 s.pop();
             }
-            rightMax[i] = s.empty() ? n : s.top();
+            max_left[i] = s.empty() ? -1 : s.top();
+            s.push(i);
+        }
+
+        while (!s.empty()) s.pop();
+
+        for (int i = n - 1; i >= 0; --i) {
+            while (!s.empty() && nums[s.top()] < nums[i]) {
+                s.pop();
+            }
+            max_right[i] = s.empty() ? n : s.top();
             s.push(i);
         }
 
         for (int i = 0; i < n; ++i) {
-            long long leftMaxCnt = i - leftMax[i];
-            long long rightMaxCnt = rightMax[i] - i;
-            long long leftMinCnt = i - leftMin[i];
-            long long rightMinCnt = rightMin[i] - i;
+            long long left_min = i - min_left[i];
+            long long right_min = min_right[i] - i;
+            long long left_max = i - max_left[i];
+            long long right_max = max_right[i] - i;
 
-            sum += (long long)nums[i] * (leftMaxCnt * rightMaxCnt - leftMinCnt * rightMinCnt);
+            ans += (left_max * right_max - left_min * right_min) * nums[i];
         }
 
-        return sum;
+        return ans;
     }
 };
