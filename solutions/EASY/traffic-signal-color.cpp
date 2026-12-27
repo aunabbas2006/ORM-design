@@ -1,0 +1,19 @@
+// Problem: Traffic Signal Color
+// Difficulty: EASY
+// Link: https://leetcode.com/problems/traffic-signal-color/
+// Approach: Conditional statements checking the timer against the specified ranges and values to return the corresponding color string.
+
+class Solution {
+public:
+    string trafficSignal(int timer) {
+        if (timer == 0) {
+            return "Green";
+        } else if (timer == 30) {
+            return "Orange";
+        } else if (timer > 30 && timer <= 90) {
+            return "Red";
+        } else {
+            return "Invalid";
+        }
+    }
+};
